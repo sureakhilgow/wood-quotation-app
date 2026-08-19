@@ -62,6 +62,19 @@ CREATE TABLE IF NOT EXISTS accessory_lines (
     FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE
 );
 
+-- Enquiries table (contact form submissions from the public portfolio site)
+CREATE TABLE IF NOT EXISTS enquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    email TEXT,
+    project_type TEXT,
+    city TEXT,
+    message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new', 'contacted', 'quoted', 'closed')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- Settings table (key-value store for configurable rates)
 CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
@@ -74,3 +87,4 @@ CREATE INDEX IF NOT EXISTS idx_units_project_id ON units(project_id);
 CREATE INDEX IF NOT EXISTS idx_panels_unit_id ON panels(unit_id);
 CREATE INDEX IF NOT EXISTS idx_hardware_lines_unit_id ON hardware_lines(unit_id);
 CREATE INDEX IF NOT EXISTS idx_accessory_lines_unit_id ON accessory_lines(unit_id);
+CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries(status);

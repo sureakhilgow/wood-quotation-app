@@ -21,6 +21,7 @@ const panelsRouter = require('./routes/panels');
 const hardwareRouter = require('./routes/hardware');
 const accessoriesRouter = require('./routes/accessories');
 const settingsRouter = require('./routes/settings');
+const enquiriesRouter = require('./routes/enquiries');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,6 +53,7 @@ app.use('/api/panels', panelsRouter);
 app.use('/api/hardware', hardwareRouter);
 app.use('/api/accessories', accessoriesRouter);
 app.use('/api/settings', settingsRouter);
+app.use('/api/enquiries', enquiriesRouter);
 
 // Unknown API route → JSON 404 (so the SPA fallback never swallows API typos)
 app.use('/api', (req, res) => {
@@ -59,16 +61,25 @@ app.use('/api', (req, res) => {
 });
 
 // ──────────────────────────────────────────────
-// Static frontend + SPA fallback
+// Static sites + SPA fallback
 // ──────────────────────────────────────────────
 const FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend');
+const PORTFOLIO_DIR = path.join(__dirname, '..', 'portfolio');
+
 app.use(express.static(FRONTEND_DIR));
 
-// Any non-API GET falls back to the SPA shell (hash routing means one entry file)
+// Public marketing site — static, no build step
+app.use('/portfolio', express.static(PORTFOLIO_DIR));
+
+// Any non-API GET falls back to the SPA shell (hash routing means one entry file).
+// When the quotation SPA isn't present, serve the public site instead of erroring.
 app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
     res.sendFile(path.join(FRONTEND_DIR, 'index.html'), (err) => {
-        if (err) next(err);
+        if (!err) return;
+        res.sendFile(path.join(PORTFOLIO_DIR, 'index.html'), (fallbackErr) => {
+            if (fallbackErr) next(err);
+        });
     });
 });
 
@@ -97,8 +108,9 @@ function start() {
     const server = app.listen(PORT, () => {
         console.log('');
         console.log('  UKD Industries — Quotation Manager');
-        console.log(`  ▸ App:  http://localhost:${PORT}`);
-        console.log(`  ▸ API:  http://localhost:${PORT}/api/health`);
+        console.log(`  ▸ App:        http://localhost:${PORT}`);
+        console.log(`  ▸ Portfolio:  http://localhost:${PORT}/portfolio/`);
+        console.log(`  ▸ API:        http://localhost:${PORT}/api/health`);
         console.log('');
     });
 
